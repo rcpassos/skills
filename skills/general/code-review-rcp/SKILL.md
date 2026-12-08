@@ -37,7 +37,7 @@ Size the diff with `git diff --stat`:
 - **Inline**: up to ~300 changed lines in one subsystem. Review it yourself, all three axes in one pass, classifying each candidate with [validate-finding](../validate-finding/SKILL.md) as you go.
 - **Sliced**: anything larger. Split by subsystem so each changed file belongs to one slice, and dispatch one sub-agent per slice in parallel, each applying all three axes. Where the harness lets you choose, slice reviewers can run on a faster model; step 4 re-checks what blocks.
 
-Each slice brief carries the SHAs and the slice's diff command, the contracts, exclusions, and prior decisions, the bar and the axes below verbatim, and ends: "Read surrounding code and affected callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with file:line, trigger, expected versus actual, the contract it breaks, evidence (reproduction or complete source trace), how this change introduces or exposes it, and confidence. Also return coverage gaps, leads that cross into other slices, and any `possible issue` with the fact that would settle it."
+Each slice brief carries the SHAs and the slice's diff command, the contracts, exclusions, and prior decisions, the bar and the axes below verbatim, and ends: "Read surrounding code and affected callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with file:line, trigger, expected versus actual, the contract it breaks, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), how this change introduces or exposes it, and confidence. Also return coverage gaps, leads that cross into other slices, and any `possible issue` with the fact that would settle it."
 
 **Standards**: breaches of documented rules (cite file and rule) and code smells labelled "possible <smell>". A documented standard that endorses the pattern suppresses the smell; skip what tooling enforces.
 
@@ -49,7 +49,7 @@ Each slice brief carries the SHAs and the slice's diff command, the contracts, e
 
 **Risk**
 
-- **Correctness**: edge cases, assumptions the system doesn't guarantee, invariants enforced at only some call sites.
+- **Correctness**: edge cases reachable from a real entry point, assumptions the system doesn't guarantee, invariants enforced at only some call sites.
 - **Security**: untrusted input reaching a sink, missing object-level authz on new surface, secrets or PII (location and type, never the value), deps added or bumped.
 - **Architecture**: layer leaks, new coupling, an invented pattern where one exists, compat breaks for callers or stored data.
 
@@ -59,13 +59,13 @@ Done when every slice is reviewed on every applicable axis, returning findings o
 
 Merge findings by root cause and chase cross-slice leads. Reviewers have already classified their findings; re-check yourself only P0/P1 candidates, low-confidence findings, and claims spanning slices, against the pinned code, the base revision when causation is unclear, and disconfirming guards, callers, and tests. A configured tool alone doesn't prove a correctness or security issue is prevented.
 
-Pre-existing defects count when the change makes them reachable or materially worse; report any other serious incidental discovery separately, outside the gate. An unsettled `possible issue` stays a verification gap naming the missing fact. Done when every finding has evidence and a disposition.
+Pre-existing defects count when the change makes them reachable or materially worse; report any other serious incidental discovery separately, outside the gate. An unsettled `possible issue` stays a verification gap naming the missing fact; it never counts as a blocker. Done when every finding has evidence and a disposition.
 
 ### 5. Report
 
-Rank confirmed defects by impact and reachability: **P0** critical, **P1** fix before merge, **P2** moderate, **P3** low. Severity is separate from classification. List maintainability recommendations separately as optional improvements. Each finding: stable ID, severity, claim, `file:line`, trigger and impact, evidence, suggested fix. Follow-ups report status changes and new findings only.
+Rank confirmed defects by impact and reachability: **P0** critical, **P1** fix before merge, **P2** moderate, **P3** low. A trigger that needs a rare state, a specific interleaving, or non-default config ranks P2 at most, unless evidence (an incident, logs, a shipped config) shows it occurs in practice. Severity is separate from classification. List maintainability recommendations separately as optional improvements. Each finding: stable ID, severity, claim, `file:line`, trigger and impact, evidence, suggested fix. Follow-ups report status changes and new findings only.
 
-Gate: **met** (no open blocking finding, required checks pass, no material gap), **not met** (open findings at the threshold), or **inconclusive** (missing evidence could change the decision). Deferral alone doesn't resolve a blocker; user-approved exceptions stay explicit.
+Gate: **met** (no open blocking finding, required checks pass, no material gap), **not met** (open findings at the threshold), or **inconclusive** (a `possible issue` that would be P0/P1 if confirmed, or a blocked required check). Deferral alone doesn't resolve a blocker; user-approved exceptions stay explicit.
 
 End with counts by severity, optional improvements, false positives dropped, coverage limits, and "no spec" when applicable. Stop after this scoped pass.
 
@@ -76,6 +76,6 @@ Update the matching record or create `.scratch/code-review/<target>.md` (filesys
 - Target identity, base/head/merge-base SHAs or snapshot, mode and covered scope.
 - Spec and standards sources, acceptance criteria, exclusions, blocking threshold, approved exceptions.
 - Findings with stable IDs (`R1`, `R2`, …; new IDs only for new root causes): root cause, classification, severity, location, evidence, status (open, resolved, rejected, deferred), and who decided and why for any acceptance or deferral.
-- Checks run and results, verification gaps, gate outcome, and the revision each resolution was verified against.
+- Checks and reproduction attempts run, with outcomes; verification gaps, gate outcome, and the revision each resolution was verified against.
 
 Keep enough rejected and resolved evidence that settled claims aren't reopened without cause; omit nits.
