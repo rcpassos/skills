@@ -37,11 +37,11 @@ For an initial audit, skim once; the map drives slicing and goes into every brie
 
 Partition the in-scope code into slices by subsystem, each a cohesive area one reviewer can read thoroughly, so each file is read by one reviewer. Add a **repo-wide** slice for manifests, lockfiles, CI and deploy config, and cross-cutting auth or middleware. A repo small enough for one reviewer is reviewed inline with no sub-agents. A follow-up slices only its scoped checks.
 
-Dispatch one sub-agent per slice in parallel. Where the harness lets you choose, slice reviewers can run on a faster model; step 4 re-checks what matters most. Each brief carries the audit root, snapshot, map, its slice and exclusions, prior decisions, the bar, the passes, and step 4's verification rules verbatim, and ends: "Read entry points, trust boundaries, and hotspots first, then surrounding code and callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with a one-line claim, `file:line`, the concrete failure or cost, evidence or a reproduction, and confidence. Also return coverage gaps and leads that cross into other slices."
+Dispatch one sub-agent per slice in parallel. Where the harness lets you choose, slice reviewers can run on a faster model; step 4 re-checks what matters most. Each brief carries the audit root, snapshot, map, its slice and exclusions, prior decisions, the bar, the passes, and step 4's verification rules verbatim, and ends: "Read entry points, trust boundaries, and hotspots first, then surrounding code and callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with a one-line claim, `file:line`, trigger, expected versus actual, the concrete failure or cost, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), and confidence. Also return coverage gaps, leads that cross into other slices, and any `possible issue` with the fact that would settle it."
 
 Every reviewer applies all five passes:
 
-- **Correctness**: edge cases, assumptions the system doesn't guarantee, invariants enforced at only some call sites.
+- **Correctness**: edge cases reachable from a real entry point, assumptions the system doesn't guarantee, invariants enforced at only some call sites.
 - **Security**: untrusted input reaching a sink; missing authn/authz, especially object-level; secrets or PII, reported by location, type, and redacted fingerprint, never the value. A dependency CVE counts only after confirming the locked version and dependency path against an audit tool or current advisory.
 - **Architecture**: layer leaks, coupling or cycles, drifting duplicated state, an invented pattern where one exists, compat breaks for callers or stored data.
 - **Performance & reliability**, only where realistic volume makes it concrete: N+1, missing indexes, unbounded queries, heavy request-path work, memory growth; external calls without timeouts, unsafe retries, silent failures, overlapping or silently-stopped jobs, prod-only config breaks, non-atomic multi-store writes.
@@ -55,11 +55,17 @@ Merge duplicates by root cause and chase cross-slice leads. Reviewers have alrea
 
 Where safe, confirm with a targeted test, build, static analysis, or minimal repro; record the command and result, and separate pre-existing failures from the suspected defect. Never run write-mode formatters. A security finding can instead rest on a complete source-to-sink trace when running the exploit is unsafe.
 
-`bug` and `recommendation` findings that clear the bar survive. Drop false positives and anything tooling already enforces; a `possible issue` is a coverage gap, not a finding.
+Reachability across a whole repo:
+
+- A real entry point is production surface: a route, CLI command, job, event, or public API. A path reached only from tests, fixtures, seeders, or dev scripts is a dev-only trigger.
+- Before claiming code is dead, unreachable, or uncalled, search for indirect callers: convention-based routing, container bindings, hooks and event listeners, reflection, and names held in config or strings.
+- Check framework and library behaviour a claim relies on against the locked version.
+
+`bug` and `recommendation` findings that clear the bar survive. Drop false positives and anything tooling already enforces; an unsettled `possible issue` is a verification gap naming the missing fact, not a finding.
 
 ### 5. Report
 
-One list, worst first. Tag each **Fix now** (bugs, security and data-loss issues, reliability failures) or **Should fix** (maintainability cost). Each: stable ID (`A1`, `A2`, …), one-line claim, `file:line`, the failure or cost it causes, evidence, fix. Follow-ups report status changes and new findings only, stating whether each earlier finding is resolved, still open, deferred, rejected, or unverified.
+One list, worst first. Tag each **Fix now** (bugs, security and data-loss issues, reliability failures) or **Should fix** (maintainability cost). A bug whose trigger needs a rare state, a specific interleaving, non-default config, or a dev-only path is **Should fix**, with the condition in its claim, unless evidence (an incident, logs, a shipped config) shows it occurs in practice. Each: stable ID (`A1`, `A2`, …), one-line claim, `file:line`, the failure or cost it causes, evidence, fix. Follow-ups report status changes and new findings only, stating whether each earlier finding is resolved, still open, deferred, rejected, or unverified.
 
 End with counts of open findings per tag and false positives dropped, plus any material coverage or verification limits. An empty list is a fine outcome; state it plainly. Stop after this scoped pass; another broad search needs an explicit fresh audit or concrete evidence for a recorded scope expansion.
 
@@ -69,6 +75,6 @@ Update the matching record or create `.scratch/audit/<target>.md` (filesystem-sa
 
 - Repository and scope identity, snapshot (including uncommitted changes), mode, exclusions, contracts, and relevant standards.
 - Findings with stable IDs (new IDs only for new root causes): root cause, classification, tag, location, evidence, status (open, resolved, rejected, deferred), and who decided and why for any acceptance or deferral.
-- Checks run and results, scope expansions, verification gaps, and the snapshot each resolution was verified against. An unverified claim stays open with the missing evidence named.
+- Checks and reproduction attempts run, with outcomes; scope expansions, verification gaps, and the snapshot each resolution was verified against. An unverified claim stays open with the missing evidence named.
 
 Keep enough resolved and rejected evidence that settled claims aren't reopened without cause; omit nits.

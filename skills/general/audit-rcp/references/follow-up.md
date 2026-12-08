@@ -10,7 +10,7 @@ Done when each earlier finding has an identity, claim, prior status, and support
 
 ## Check fixes and affected behavior
 
-Check every open finding and any resolved or rejected finding whose code, contract, or assumptions changed. Trace the original failure through the current code, including affected callers and shared invariants; a changed line or new test alone does not prove resolution.
+Check every open finding and any resolved or rejected finding whose code, contract, or assumptions changed. Rerun the recorded reproduction when there is one, then trace the original failure through the current code, including affected callers and shared invariants; a changed line or new test alone does not prove resolution.
 
 When snapshots are available, compare the last audited snapshot with the current one, including uncommitted changes. Use that delta to identify fixes, regressions, and affected paths. By default, check earlier findings, their fixes, and affected behavior; follow the user's requested scope if they also ask to review all intervening changes. An unchanged snapshot still permits verifying findings or rerunning blocked checks.
 
