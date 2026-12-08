@@ -10,7 +10,7 @@ If history was rewritten, map old to new changes through the recorded SHAs and s
 
 ## Review fixes and affected behaviour
 
-Check every open finding, plus any resolved or rejected finding whose code, contract, or assumptions changed. For each claimed fix, trace the original failure through the affected callers, state transitions, and shared invariants; a changed line or new test alone doesn't prove resolution.
+Check every open finding, plus any resolved or rejected finding whose code, contract, or assumptions changed. For each claimed fix, rerun the recorded reproduction when there is one, then trace the original failure through the affected callers, state transitions, and shared invariants; a changed line or new test alone doesn't prove resolution.
 
 Review all new changes since the last pass, related to the fixes or not, per step 3 of the main skill (inline or sliced by size). Expand beyond the delta only when a changed shared contract or concrete evidence warrants it, and record why.
 
