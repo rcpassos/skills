@@ -32,12 +32,9 @@ Blocking threshold: the user's, else P0/P1.
 
 ### 3. Review
 
-Size the diff with `git diff --stat`:
+Review all three axes, classifying each candidate with [validate-finding](../validate-finding/SKILL.md). Review inline by default. Slice the diff across parallel sub-agents when it spans independent subsystems or is too large to read thoroughly with its surrounding code in one context; split by subsystem so each changed file belongs to one slice. Slice reviewers can run on a faster model where the harness allows.
 
-- **Inline**: up to ~300 changed lines in one subsystem. Review it yourself, all three axes in one pass, classifying each candidate with [validate-finding](../validate-finding/SKILL.md) as you go.
-- **Sliced**: anything larger. Split by subsystem so each changed file belongs to one slice, and dispatch one sub-agent per slice in parallel, each applying all three axes. Where the harness lets you choose, slice reviewers can run on a faster model; step 4 re-checks what blocks.
-
-Each slice brief carries the SHAs and the slice's diff command, the contracts, exclusions, and prior decisions, the bar and the axes below verbatim, and ends: "Read surrounding code and affected callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with file:line, trigger, expected versus actual, the contract it breaks, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), how this change introduces or exposes it, and confidence. Also return coverage gaps, leads that cross into other slices, and any `possible issue` with the fact that would settle it."
+A slice brief carries the SHAs, the slice's diff command, contracts, exclusions, and prior decisions, plus this `SKILL.md`'s absolute path with an instruction to read **The bar** and the step 3 axes there. It asks for `bug` and `recommendation` findings that clear the bar, classified with the validate-finding skill, each with `file:line`, trigger, expected versus actual, the contract it breaks, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), how this change introduces or exposes it, and confidence; plus coverage gaps, cross-slice leads, and any `possible issue` with the fact that would settle it.
 
 **Standards**: breaches of documented rules (cite file and rule) and code smells labelled "possible <smell>". A documented standard that endorses the pattern suppresses the smell; skip what tooling enforces.
 
@@ -57,7 +54,7 @@ Done when every slice is reviewed on every applicable axis, returning findings o
 
 ### 4. Verify
 
-Merge findings by root cause and chase cross-slice leads. Reviewers have already classified their findings; re-check yourself only P0/P1 candidates, low-confidence findings, and claims spanning slices, against the pinned code, the base revision when causation is unclear, and disconfirming guards, callers, and tests. A configured tool alone doesn't prove a correctness or security issue is prevented.
+Merge findings by root cause and chase cross-slice leads. Slice reviewers have already classified their findings; re-check yourself low-confidence findings, claims spanning slices, and, when reviewers ran on a faster model, P0/P1 candidates, against the pinned code, the base revision when causation is unclear, and disconfirming guards, callers, and tests. A configured tool alone doesn't prove a correctness or security issue is prevented.
 
 Pre-existing defects count when the change makes them reachable or materially worse; report any other serious incidental discovery separately, outside the gate. An unsettled `possible issue` stays a verification gap naming the missing fact; it never counts as a blocker. Done when every finding has evidence and a disposition.
 

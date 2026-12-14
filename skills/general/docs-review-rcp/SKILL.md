@@ -50,7 +50,7 @@ Done when every in-scope requirement and artifact is accounted for and candidate
 
 Prioritize claims that support architecture decisions, guarantees, or contractual commitments. Read the actual relevant contract or implementation evidence before relying on supporting prose.
 
-For current library, SDK, API, CLI, or cloud/service documentation, use Context7: resolve the library ID first (unless an exact ID was supplied), select the relevant version, then query one concept per call. Use concrete official vendor documentation when Context7 is unavailable or insufficient; disclose unresolved checks when neither source is accessible. Cite the specific source and relevant version/date rather than a generic documentation homepage.
+Check library, SDK, API, CLI, and cloud-service claims against current documentation for the version in use (Context7, else official vendor docs), and cite the specific source and version or date. Disclose checks no accessible source could settle.
 
 Distinguish documented platform capability, availability in the contracted plan/license, project configuration, and behavior demonstrated by this implementation. Missing examples or remembered limitations do not prove impossibility. When evidence is insufficient, name the missing fact and the check that would settle it.
 

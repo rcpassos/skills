@@ -4,7 +4,7 @@ description: Implement one phase of a WordPress build plan (docs/plan.md from /w
 disable-model-invocation: true
 ---
 
-Implement exactly one **phase** of `docs/plan.md` on the WordPress site, verify every acceptance criterion against the site and the Figma frames, and leave a **handoff** the next session can start from with no other context. The plan is the contract: build what the phase lists, nothing from later phases.
+Implement one **phase** of `docs/plan.md` on the WordPress site, verify every acceptance criterion against the site and the Figma frames, and leave a **handoff** the next session can start from with no other context. The plan is the contract: build what the phase lists, nothing from later phases. Continue into the next ready phase only when the user asks for it; each phase still gets its own verification and handoff.
 
 ## Process
 
@@ -32,7 +32,7 @@ Set the phase status to `in progress` in `docs/plan.md`. Done when every node in
 Work the tasks in order, with the build approach from `AGENTS.md`:
 
 - Bind styles to the globals in `docs/design-system.md`. A value with no global → add the token (globals and the doc) when the phase owns foundations; otherwise record it as a follow-up and use the nearest global.
-- Use dedicated Novamira abilities; reach for `execute-php` only where none exists, and keep written PHP in the child theme or the Novamira sandbox.
+- Use a dedicated Novamira ability where one exists: it is the scoped, supported path for that change, while `execute-php` runs arbitrary code on the site. Keep any PHP you write in the child theme or the Novamira sandbox.
 - Content the design shows as repeated or editable goes through the content model, not hardcoded copy.
 - Discoveries outside the phase (bugs, missing designs, better ideas) go into the phase handoff as follow-ups.
 
@@ -42,7 +42,7 @@ When the plan conflicts with the design or the site — a node is missing, a dec
 
 Check every acceptance criterion against the live site:
 
-- **Visual** — render each page or template at each breakpoint in the plan (a browser tool; `novamira/create-admin-access-link` for drafts and logged-in views) and compare with the Figma screenshot: layout, spacing, typography, color, images, states. Fix differences and re-check. When no browser tool is available, list the URLs and breakpoints for the user to check and leave those criteria unchecked.
+- **Visual** — render each page or template at each breakpoint in the plan (a browser tool; `novamira/create-admin-access-link` for drafts and logged-in views) and compare with the Figma screenshot: layout, spacing, typography, color, images, states. Fix differences and re-check; after two fix rounds on the same difference, leave the criterion unchecked and record the difference as a deviation. When no browser tool is available, list the URLs and breakpoints for the user to check and leave those criteria unchecked.
 - **Design rules** — `novamira/check-design` when a Novamira design is active.
 - **Function** — links, menus, forms, dynamic fields resolve, other languages render, no PHP warnings on the page.
 

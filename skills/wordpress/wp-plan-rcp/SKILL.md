@@ -33,9 +33,8 @@ Done when the inventory covers every item above.
 
 ### 3. Survey the design
 
-- `get_metadata` on each page of the file to list top-level frames. Classify every frame: **page** (and which breakpoint), **template** (single CPT, archive, 404), **global part** (header, footer, menus), **component/section** reused across pages, **state** (hover, open menu, form error), or **ignore** (drafts, explorations).
-- `get_variable_defs` for colors, typography, spacing, radii; note where the design uses raw values instead of variables.
-- `get_screenshot` of each page frame to read intent the metadata misses.
+- Classify every top-level frame: **page** (and which breakpoint), **template** (single CPT, archive, 404), **global part** (header, footer, menus), **component/section** reused across pages, **state** (hover, open menu, form error), or **ignore** (drafts, explorations). Screenshots show intent the metadata misses.
+- Record the design tokens (colors, typography, spacing, radii) and where the design uses raw values instead of variables.
 - Spot repeated content (cards, team members, listings) — candidates for a CPT or field group rather than hand-built sections.
 
 Large frames can overflow `get_design_context`; use `get_metadata` to find child node IDs and work per section. Done when every top-level frame has a classification and every page frame maps to a slug.
@@ -59,7 +58,7 @@ Done when no decision above is open.
 
 ### 5. Draft the phases
 
-Order by dependency: foundations (design tokens into the builder's globals or `theme.json`/CSS, fonts, Novamira design), content model, global parts, reusable sections, pages (one or a few per phase), dynamic data, multilingual, SEO, final QA. Split any phase that cannot finish in one session or whose acceptance criteria exceed roughly ten checks.
+Order by dependency: foundations (design tokens into the builder's globals or `theme.json`/CSS, fonts, Novamira design), content model, global parts, reusable sections, pages (one or a few per phase), dynamic data, multilingual, SEO, final QA. Split any phase whose acceptance criteria exceed roughly ten checks, so one implementation session can build, verify, and hand it off.
 
 Every phase names exact Figma node URLs and WordPress targets, and has acceptance criteria that are observable on the site: a URL renders at each breakpoint and matches the frame screenshot, a field group exists with listed fields, a template applies to listed conditions. Show the user the phase outline (titles, goals, dependencies) and adjust before writing. Done when the user accepts the outline.
 

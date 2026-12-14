@@ -3,7 +3,6 @@ paths:
   - '**'
 ---
 
-# Testing guidelines
+# Testing
 
-- **Always run the full test suite** using `composer test` after completing any request or making changes to the codebase. It runs lint checks, PHPStan and Pest.
-- A task is complete only when `composer test` is green. If it fails, fix the issues before finalizing your response.
+A code change is done when `composer test` (lint check, PHPStan, Pest) exits 0. Fix any failure it reports before finishing.
