@@ -4,7 +4,7 @@ description: Audit a local codebase or GitHub repo for bugs, security, architect
 disable-model-invocation: true
 ---
 
-Initial audits map the repo, review it in slices, and report only verified findings that clear the bar. Follow-ups check earlier findings, fixes, and affected behavior. Leave implementation unchanged unless the user asks for fixes; the only file you write is the audit record. The user's instructions override this workflow.
+Initial audits map the repo, review it, and report only verified findings that clear the bar. Follow-ups check earlier findings, fixes, and affected behavior. Leave implementation unchanged unless the user asks for fixes; the only file you write is the audit record. The user's instructions override this workflow.
 
 ## The bar
 
@@ -33,11 +33,11 @@ For an initial audit, skim once; the map drives slicing and goes into every brie
 - Hotspots: files recurring in `git log -30 --name-only --format=`. Churn prioritises reading; it is not evidence.
 - Safety net and blockers: tests, lint/format config, CI; missing deps, credentials, network, or runtimes that block verification.
 
-### 3. Review in slices
+### 3. Review
 
-Partition the in-scope code into slices by subsystem, each a cohesive area one reviewer can read thoroughly, so each file is read by one reviewer. Add a **repo-wide** slice for manifests, lockfiles, CI and deploy config, and cross-cutting auth or middleware. A repo small enough for one reviewer is reviewed inline with no sub-agents. A follow-up slices only its scoped checks.
+Review inline when one reviewer can read the in-scope code thoroughly. Otherwise partition it into slices by subsystem, each a cohesive area one reviewer can read thoroughly, so each file is read by one reviewer, plus a **repo-wide** slice for manifests, lockfiles, CI and deploy config, and cross-cutting auth or middleware, and dispatch one sub-agent per slice in parallel. A follow-up slices only its scoped checks. Slice reviewers can run on a faster model where the harness allows.
 
-Dispatch one sub-agent per slice in parallel. Where the harness lets you choose, slice reviewers can run on a faster model; step 4 re-checks what matters most. Each brief carries the audit root, snapshot, map, its slice and exclusions, prior decisions, the bar, the passes, and step 4's verification rules verbatim, and ends: "Read entry points, trust boundaries, and hotspots first, then surrounding code and callers. Classify each candidate with the validate-finding skill and return only `bug` and `recommendation` findings that clear the bar, each with a one-line claim, `file:line`, trigger, expected versus actual, the concrete failure or cost, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), and confidence. Also return coverage gaps, leads that cross into other slices, and any `possible issue` with the fact that would settle it."
+Each brief carries the audit root, snapshot, map, its slice and exclusions, and prior decisions, plus this `SKILL.md`'s absolute path with an instruction to read **The bar**, the step 3 passes, and step 4's reachability rules there. It asks the reviewer to read entry points, trust boundaries, and hotspots first, then surrounding code and callers, and to return `bug` and `recommendation` findings that clear the bar, classified with the validate-finding skill, each with a one-line claim, `file:line`, trigger, expected versus actual, the concrete failure or cost, evidence (reproduction with command and outcome, or a complete trace from a real entry point citing every hop), and confidence; plus coverage gaps, cross-slice leads, and any `possible issue` with the fact that would settle it.
 
 Every reviewer applies all five passes:
 
@@ -51,7 +51,7 @@ Done when every slice returns findings or an explicit none, plus coverage gaps.
 
 ### 4. Verify
 
-Merge duplicates by root cause and chase cross-slice leads. Reviewers have already classified their findings with [validate-finding](../validate-finding/SKILL.md); re-check yourself only **Fix now** candidates, low-confidence findings, and claims spanning slices, against the snapshot.
+Merge duplicates by root cause and chase cross-slice leads. Every finding is classified with [validate-finding](../validate-finding/SKILL.md) as it is found. Re-check slice reviewers' low-confidence findings, claims spanning slices, and, when reviewers ran on a faster model, **Fix now** candidates against the snapshot.
 
 Where safe, confirm with a targeted test, build, static analysis, or minimal repro; record the command and result, and separate pre-existing failures from the suspected defect. Never run write-mode formatters. A security finding can instead rest on a complete source-to-sink trace when running the exploit is unsafe.
 
