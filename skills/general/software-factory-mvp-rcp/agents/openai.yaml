@@ -1,0 +1,6 @@
+interface:
+  display_name: "Software Factory MVP (RCP)"
+  short_description: "Turn a PRD into a working, cheaply hosted v1.0"
+  default_prompt: "Use $software-factory-mvp-rcp to turn this PRD into an MVP: question me until the plan is settled, then build and verify v1.0."
+policy:
+  allow_implicit_invocation: false
