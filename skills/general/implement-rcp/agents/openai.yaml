@@ -1,0 +1,6 @@
+interface:
+  display_name: "Implement (RCP)"
+  short_description: "Take an issue, file, or description to a reviewed PR"
+  default_prompt: "Use $implement-rcp to implement this issue, file, or description: clarify what's unclear, build it, have it reviewed, and open a PR."
+policy:
+  allow_implicit_invocation: false

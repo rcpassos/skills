@@ -13,7 +13,7 @@ Each skill lives in `skills/<category>/<name>/` (`general`, `laravel`, `wordpres
 
 - Suffix every user-facing skill `-rcp`; the directory name, `name:` frontmatter, and `display_name` (`"<Title> (RCP)"`) stay in lockstep.
 - User-facing skills are user-invoked only. Set both switches together: `disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `openai.yaml`.
-- Helper skills (`validate-finding`) are loaded by other skills, so they stay model-invocable and unsuffixed.
+- Helper skills (`validate-finding`, `open-pr`) are loaded by other skills, so they stay model-invocable and unsuffixed.
 - Skills depend only on skills in this repo — installing `rcpassos/skills` must bring everything a skill references.
 - Link another skill as `../<name>/SKILL.md`. Installs are flat (category folders dropped), so that path resolves both installed and here only when both skills share a category.
 - Before writing or editing a `SKILL.md` or this file, load the `writing-for-agents` skill.

@@ -24,7 +24,7 @@ Done when the SHAs and mode are recorded.
 
 ### 2. Gather spec and standards
 
-**Spec**: the user's source, the PR body and linked issues (`gh issue view <ref> --comments`, or `docs/agents/issue-tracker.md` if present), issue refs in commits, and matching specs under `docs/`, `specs/`, or `.scratch/`. Record acceptance criteria, later decisions, and exclusions; raise conflicting requirements as questions. None found → ask; if none exists, skip the Spec axis.
+**Spec**: the user's source, the PR body and linked issues (`gh issue view <ref> --json title,state,body,comments`, or `docs/agents/issue-tracker.md` if present), issue refs in commits, and matching specs under `docs/`, `specs/`, or `.scratch/`. Record acceptance criteria, later decisions, and exclusions; raise conflicting requirements as questions. None found → ask; if none exists, skip the Spec axis.
 
 **Standards**: `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `AGENTS.md` / `CLAUDE.md`, `docs/adr/`, and lint/format config (what tooling already enforces).
 
