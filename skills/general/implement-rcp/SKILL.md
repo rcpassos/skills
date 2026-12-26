@@ -23,7 +23,7 @@ When a later change reverses a decision, update its entry. A decision that chang
 
 ### 1. Load the work
 
-- **Issue** (number or URL): `gh issue view <ref> --json number,title,state,body,comments,subIssues`, or the workflow in `docs/agents/issue-tracker.md` if present. (`--comments` prints only the comments when piped, dropping the body.) Later comments override the body.
+- **Issue** (number or URL): `gh issue view <ref> --json number,title,state,body,comments,subIssues`, or the workflow in `docs/agents/issue-tracker.md` if present. (`--comments` prints only the comments when piped, dropping the body.) Later comments override the body, unless it says it replaces them.
 - **File path**: read it and the documents it links.
 - **Description**: the user's text is the source.
 
@@ -57,7 +57,7 @@ Uncommitted changes you didn't make → ask what to do with them. On the default
 - **It does** → read [references/tdd.md](references/tdd.md) and work red → green. Parts at a level the project never tests (styling, config) are verified by running them.
 - **It doesn't** → build in small steps and verify each criterion by running the real thing: the command, the request, the page. Add a test framework only when the user asks for one.
 
-**A bug, either way**: reproduce it before touching code, then trace it to its root cause and be able to say why the code fails at that `file:line`. Fix the cause, rerun the reproduction, and check for the same failure in other callers and in other places that repeat the same rule; one the source or the project's docs cover belongs to this fix. Can't reproduce it → stop and report what you tried and which fact is missing.
+**A bug, either way**: reproduce it before touching code, then trace it to its root cause and be able to say why the code fails at that `file:line`. Fix the cause, rerun the reproduction, and check for the same failure in other callers and in other places that repeat the same rule; one the source or the project's docs cover belongs to this fix. Can't reproduce it, or the cause stays unclear → read [diagnose-rcp](../diagnose-rcp/SKILL.md) and follow it; still unproven → stop and give its report.
 
 Stay inside the acceptance criteria; anything else you discover is a follow-up for the report. For the PR, keep the output of the same command run before and after (new behaviour has only an after).
 

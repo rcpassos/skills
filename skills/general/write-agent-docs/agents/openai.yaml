@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Agent Docs"
+  short_description: "Write skills and AGENTS.md files agents follow"
+  default_prompt: "Use $write-agent-docs to write or tighten these agent instructions."

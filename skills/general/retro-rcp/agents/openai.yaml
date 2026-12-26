@@ -1,0 +1,6 @@
+interface:
+  display_name: "Retro (RCP)"
+  short_description: "Turn past sessions into repo, doc, and skill fixes"
+  default_prompt: "Use $retro-rcp to look back at this session and propose changes that would make the next one go better."
+policy:
+  allow_implicit_invocation: false

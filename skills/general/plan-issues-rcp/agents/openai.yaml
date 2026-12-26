@@ -1,0 +1,6 @@
+interface:
+  display_name: "Plan Issues (RCP)"
+  short_description: "Turn settled work into issues ready to implement"
+  default_prompt: "Use $plan-issues-rcp to turn this into GitHub issues ready to implement."
+policy:
+  allow_implicit_invocation: false

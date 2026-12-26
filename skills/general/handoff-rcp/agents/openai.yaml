@@ -1,0 +1,6 @@
+interface:
+  display_name: "Handoff (RCP)"
+  short_description: "Write a handoff for the next session"
+  default_prompt: "Use $handoff-rcp to write a handoff so a fresh session can continue this work."
+policy:
+  allow_implicit_invocation: false
