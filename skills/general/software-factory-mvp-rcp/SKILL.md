@@ -65,7 +65,7 @@ Done when every `v1.0` requirement belongs to a slice, no placeholder text remai
 
 ### 5. Build
 
-Run `git init` if the target has no repository. For a new Laravel project, create it, then ask the user to run `/laravel-setup-rcp` before slice 1.
+Run `git init` if the target has no repository.
 
 For each slice in order:
 
