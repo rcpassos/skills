@@ -8,6 +8,17 @@ Take one piece of work from its source to a reviewed PR: load it, settle what's 
 
 When your brief says a coordinator dispatched you, read [Dispatched](#dispatched) first: it changes steps 2, 3, 5, 6, and 7.
 
+## Decision log
+
+Keep a running log, from step 1 through the last review fix, of every taste or design decision you make that the source didn't: naming, copy, layout, defaults, data shape, structure, an assumption that fills a gap. Following the source or a repo convention is not an entry; choosing between two repo conventions is.
+
+Write each entry when you make the decision, to `.scratch/decisions/<issue number or slug>.md`, kept out of commits:
+
+- **Decision**: what you chose, where (`file:line` or screen), and why.
+- **Other options**: each one you considered and why it lost. Considered none → say so.
+
+When a later change reverses a decision, update its entry. A decision that changes what gets built is an open decision: ask it as step 2 does, even when it surfaces later.
+
 ## Process
 
 ### 1. Load the work
@@ -31,7 +42,7 @@ An **open decision** is one whose answer changes what gets built and that neithe
 - **None**: state your understanding in a few lines and carry on.
 - **Some**: brainstorm with the user, in rounds. Ask every question that can be answered now in one numbered round, each with its options and your recommended answer; hold questions that depend on those answers for the next round. When the direction itself is open, start with two or three approaches, their trade-offs, and your pick. Look up facts yourself; ask only for decisions.
 
-Settle small reversible details yourself and record them as assumptions for the PR.
+Settle small reversible details yourself and add them to the decision log.
 
 Done when no open decision remains.
 
@@ -58,7 +69,7 @@ Start one sub-agent in a fresh context and wait for it. It reviews; you fix. Its
 
 - The absolute path of [code-review-rcp](../code-review-rcp/SKILL.md), to read and follow. Pass the path: the skill is user-invoked, so a sub-agent can't load it by name.
 - Repo path, base and head as full SHAs, and that you share the checkout, so it stays on the current branch and changes nothing but the review record.
-- The spec: the issue or file, plus the acceptance criteria, decisions, exclusions, and assumptions settled in this conversation, written out in full.
+- The spec: the issue or file, plus the acceptance criteria, decisions, and exclusions settled in this conversation and the decision log, written out in full.
 - What to return: the gate, every finding with ID, severity, `file:line`, evidence, and suggested fix, the review record's path, and any question it would have asked the user.
 
 Give it the facts and leave out your own opinion of the change.
@@ -79,11 +90,13 @@ With no sub-agents available, follow code-review-rcp yourself and say in the PR 
 
 ### 6. Open the PR
 
-Follow [open-pr](../open-pr/SKILL.md) with before/after evidence that holds at the final head (rerun what review fixes changed), the assumptions, and the follow-ups, including deferred findings. Running this skill authorises pushing this branch and opening its PR; merging stays with the user, and the issue closes through the merge. No GitHub remote → leave the work committed on its branch and say so.
+Follow [open-pr](../open-pr/SKILL.md) with before/after evidence that holds at the final head (rerun what review fixes changed), the decision log as a **Decisions** section, and the follow-ups, including deferred findings. Running this skill authorises pushing this branch and opening its PR; merging stays with the user, and the issue closes through the merge. No GitHub remote → leave the work committed on its branch and say so.
 
 ### 7. Report
 
-The PR link, each criterion with its result, the review outcome (rounds, fixed, deferred), assumptions, and follow-ups.
+The PR link, each criterion with its result, the review outcome (rounds, fixed, deferred), and follow-ups. End with the full decision log, other options included, the choices the user is likeliest to overturn first.
+
+Done when every log entry is in the report itself, not only in the PR or the file.
 
 ## Dispatched
 
@@ -91,6 +104,6 @@ A coordinator owns the user, the review, and the merge. What changes:
 
 - **Step 2**: return open decisions to the coordinator, each with your recommended answer, and stop until it replies.
 - **Step 3**: use the branch, base, and worktree in the brief, creating the branch from that base if it doesn't exist.
-- **Step 5**: the coordinator reviews. Check your own diff against each criterion and go to step 6. When findings come back, work them to an outcome by step 5's rules, with the coordinator as the reviewer, then push.
+- **Step 5**: the coordinator reviews. Check your own diff against each criterion and go to step 6. When findings come back, work them to an outcome by step 5's rules, with the coordinator as the reviewer, then push and update the PR's **Decisions** section.
 - **Step 6**: open the PR as a draft.
-- **Step 7**: return the PR number, branch, full head and base SHAs, each criterion with its result, the commands run, assumptions, and follow-ups. After fixes, return the new head SHA and the outcome per finding.
+- **Step 7**: return the PR number, branch, full head and base SHAs, each criterion with its result, the commands run, the full decision log, and follow-ups. After fixes, return the new head SHA, the outcome per finding, and any log entries added or changed.
