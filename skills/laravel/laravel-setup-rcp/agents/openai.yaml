@@ -1,6 +1,0 @@
-interface:
-  display_name: "Laravel Setup (RCP)"
-  short_description: "Configure a fresh Laravel project to house standards"
-  default_prompt: "Use $laravel-setup-rcp to configure this freshly created Laravel project to house standards."
-policy:
-  allow_implicit_invocation: false
