@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 
 
+RECHECK = 'Recheck scope and issue status'
+
+
 def gh(*args):
     return json.loads(subprocess.check_output(['gh', *args], text=True))
 
@@ -33,9 +36,7 @@ def reconcile(state):
     for number, item in [(state['parent'], state), *state['children'].items()]:
         issue = gh('issue', 'view', str(number), '-R', repo, '--json', 'state,title,updatedAt')
         if issue != item.get('issue'):
-            item['next'] = 'Recheck scope and issue status'
-            if 'reviewedSha' in item:
-                item['reviewedSha'] = None
+            item['next'] = RECHECK
         item['issue'] = issue
         if item is state:
             continue
@@ -69,6 +70,8 @@ def reconcile(state):
             item['reviewedSha'] = None
             item['reviewedBase'] = None
             item['next'] = 'Review current revision'
+        elif item['next'] == RECHECK:
+            pass  # Any comment changes the issue, so keep the review and this step until the coordinator saves another.
         elif not item['findings']:
             item['next'] = 'Verify required checks and merge authorization'
         if pr['state'] != 'OPEN' or issue['state'] != 'OPEN':
