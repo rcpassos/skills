@@ -1,6 +1,6 @@
 interface:
   display_name: "Audit (RCP)"
   short_description: "Project audits with saved findings and scoped fix checks"
-  default_prompt: "Use $audit-rcp to audit this repository, or verify earlier audit findings when following up, and report verified results without changing implementation."
+  default_prompt: "Use $audit-rcp to audit this repository, in full or only for slop or for cost and speed, or verify earlier audit findings when following up, and report verified results without changing implementation."
 policy:
   allow_implicit_invocation: false
