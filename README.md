@@ -33,6 +33,7 @@ flowchart TD
 | ✍️ Docs to write | `/technical-docs-rcp` | Clear technical docs |
 | ⏸️ Unfinished work | `/handoff-rcp` | A handoff for a fresh session |
 | 🔁 Past sessions | `/retro-rcp` | Proposed improvements |
+| 🧩 Skills | `/skill-audit-rcp` | Verified findings and proposed fixes |
 
 ## What uses what
 
@@ -51,10 +52,11 @@ flowchart LR
     docsreview[docs-review-rcp] --> validate
     techdocs[technical-docs-rcp] --> validate
     retro[retro-rcp] --> agentdocs[write-agent-docs]
+    skillaudit[skill-audit-rcp] --> agentdocs
 
     classDef run fill:#1f6feb,stroke:#1f6feb,color:#fff
     classDef helper fill:#6e7781,stroke:#6e7781,color:#fff
-    class orchestrator,implement,review,diagnose,audit,docsreview,techdocs,retro run
+    class orchestrator,implement,review,diagnose,audit,docsreview,techdocs,retro,skillaudit run
     class openpr,validate,agentdocs helper
 ```
 
@@ -78,10 +80,11 @@ Skills are grouped by category under `skills/<category>/<name>/`.
 | [`open-pr`](skills/general/open-pr/SKILL.md) | Open or update a PR with a summary, before/after evidence, and merge risk. Used by `implement-rcp`; also usable on its own. |
 | [`plan-issues-rcp`](skills/general/plan-issues-rcp/SKILL.md) | Turn settled work into GitHub issues ready to implement: one issue, or a parent with ordered children for `issue-orchestrator-rcp`. |
 | [`retro-rcp`](skills/general/retro-rcp/SKILL.md) | Look back at Claude Code and Codex sessions and propose changes to checks, docs, and skills that would make the next ones go better, including slow or heavy commands. |
+| [`skill-audit-rcp`](skills/general/skill-audit-rcp/SKILL.md) | Audit one skill, or every installed skill, against current Anthropic and OpenAI guidance: loading, triggering, content, scripts, overlaps, and unused skills. Proposes edits; changes nothing until you pick. |
 | [`software-factory-mvp-rcp`](skills/general/software-factory-mvp-rcp/SKILL.md) | Turn a PRD into a working MVP (v1.0): question rounds until the plan is settled, the simplest stack and cheapest hosting that fit, then build, verify, and release. |
 | [`technical-docs-rcp`](skills/general/technical-docs-rcp/SKILL.md) | Write, revise, or validate technical documentation against the reader's goal and available sources. |
 | [`validate-finding`](skills/general/validate-finding/SKILL.md) | Classify a suspected issue as bug, possible issue, false-positive, or recommendation, backed by evidence. Used by `audit-rcp`, `code-review-rcp`, `docs-review-rcp`, `implement-rcp`, and `technical-docs-rcp` to verify findings; also usable on its own. |
-| [`write-agent-docs`](skills/general/write-agent-docs/SKILL.md) | Write skills, `AGENTS.md`, and other instructions agents follow. Used by `retro-rcp`; also usable on its own. |
+| [`write-agent-docs`](skills/general/write-agent-docs/SKILL.md) | Write skills, `AGENTS.md`, and other instructions agents follow. Used by `retro-rcp` and `skill-audit-rcp`; also usable on its own. |
 
 ## Install
 
@@ -89,7 +92,7 @@ Skills are grouped by category under `skills/<category>/<name>/`.
 npx skills add rcpassos/skills
 ```
 
-Use `--list` to see available skills, `--skill <name>` to select a skill, and `-g` to install for your user. When selecting `audit-rcp`, `code-review-rcp`, `docs-review-rcp`, or `technical-docs-rcp`, also include `--skill validate-finding`. `implement-rcp` needs `code-review-rcp`, `diagnose-rcp`, `open-pr`, and `validate-finding`; `issue-orchestrator-rcp` needs those plus `implement-rcp`; `retro-rcp` needs `write-agent-docs`.
+Use `--list` to see available skills, `--skill <name>` to select a skill, and `-g` to install for your user. When selecting `audit-rcp`, `code-review-rcp`, `docs-review-rcp`, or `technical-docs-rcp`, also include `--skill validate-finding`. `implement-rcp` needs `code-review-rcp`, `diagnose-rcp`, `open-pr`, and `validate-finding`; `issue-orchestrator-rcp` needs those plus `implement-rcp`; `retro-rcp` and `skill-audit-rcp` need `write-agent-docs`.
 
 ## License
 
