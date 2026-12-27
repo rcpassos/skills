@@ -20,6 +20,8 @@ SECRETS = [
 CODEX_FAILED = re.compile(r'Script (?:failed|error)|exited with code [1-9]|[Ee]xit code:? [1-9]|"exit_code": ?[1-9]')
 
 
+# Time in these is the user thinking, not the agent waiting on a tool.
+ASKS_THE_USER = ('AskUserQuestion', 'ExitPlanMode', 'request_user_input')
 NOT_THE_USER = ('<task-notification>', 'Another Claude session sent', '[SYSTEM NOTIFICATION')
 
 
@@ -119,42 +121,58 @@ def belongs(cwd, folders):
 
 
 def events(path):
-    """Yield (line, kind, value): prompt or reply text, call (id, name, input), result (id, text, failed)."""
+    """Yield (line, time, kind, value): prompt or reply text, call (id, name, input), result (id, text, failed)."""
     for number, row in rows(path):
+        when = row.get('timestamp')
         if is_codex(path):
             p = row.get('payload') or {}
             kind = p.get('type') or ''
             item = p.get('item') or {}
             if kind == 'item_completed' and item.get('type') == 'UserMessage':
-                yield number, 'prompt', text_of(item.get('content'))
+                yield number, when, 'prompt', text_of(item.get('content'))
             elif kind == 'item_completed' and item.get('type') == 'AgentMessage':
-                yield number, 'reply', text_of(item.get('content'))
+                yield number, when, 'reply', text_of(item.get('content'))
             elif row.get('type') != 'response_item':
                 continue
             elif kind.endswith('_call_output'):
                 text = text_of(p.get('output'))
-                yield number, 'result', (p.get('call_id'), text, bool(CODEX_FAILED.search(text[:400])))
+                yield number, when, 'result', (p.get('call_id'), text, bool(CODEX_FAILED.search(text[:400])))
             elif kind.endswith('_call'):
-                yield number, 'call', (p.get('call_id'), p.get('name') or kind, str(p.get('input') or p.get('arguments') or ''))
+                yield number, when, 'call', (p.get('call_id'), p.get('name') or kind, str(p.get('input') or p.get('arguments') or ''))
             continue
         content = (row.get('message') or {}).get('content')
         if row.get('type') not in ('user', 'assistant') or row.get('isSidechain') or row.get('isMeta'):
             continue
         if row['type'] == 'user' and isinstance(content, str):
-            yield number, 'prompt', content
+            yield number, when, 'prompt', content
             continue
         for block in content if isinstance(content, list) else []:
             if block.get('type') == 'text':
-                yield number, 'prompt' if row['type'] == 'user' else 'reply', block['text']
+                yield number, when, 'prompt' if row['type'] == 'user' else 'reply', block['text']
             elif block.get('type') == 'tool_use':
-                yield number, 'call', (block['id'], block['name'], json.dumps(block['input'], ensure_ascii=False))
+                yield number, when, 'call', (block['id'], block['name'], json.dumps(block['input'], ensure_ascii=False))
             elif block.get('type') == 'tool_result':
-                yield number, 'result', (block['tool_use_id'], text_of(block.get('content')), bool(block.get('is_error')))
+                yield number, when, 'result', (block['tool_use_id'], text_of(block.get('content')), bool(block.get('is_error')))
+
+
+def seconds(start, end):
+    if not start or not end:
+        return 0
+    return max(0, (datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds())
+
+
+def command(given):
+    """The shell command alone, so reruns match when only their description differs."""
+    try:
+        return json.loads(given)['command']
+    except (ValueError, KeyError, TypeError):
+        return given
 
 
 def digest(path, detail):
     turns, tools, inputs, failures, sizes, calls = [], Counter(), Counter(), [], [], {}
-    for number, kind, value in events(path):
+    waits = {}
+    for number, when, kind, value in events(path):
         if kind == 'prompt':
             text = clean(value, 1500 if detail else 300)
             if text and not text.startswith(NOT_THE_USER):
@@ -166,12 +184,16 @@ def digest(path, detail):
             call_id, name, given = value
             tools[name] += 1
             inputs[(name, given)] += 1
-            calls[call_id] = (name, given)
+            calls[call_id] = (name, given, when)
         else:
             call_id, text, failed = value
-            name, given = calls.get(call_id, ('?', ''))
+            name, given, asked = calls.get(call_id, ('?', '', None))
             label = f'{name} {clean(given, 160)}'
             sizes.append((len(text), number, label))
+            if name not in ASKS_THE_USER:
+                wait = waits.setdefault((name, str(command(given))), [0, 0, number])
+                wait[0] += seconds(asked, when)
+                wait[1] += 1
             if failed:
                 failures.append(f'  L{number} {label} → {clean(text, 400 if detail else 160)}')
     top = 40 if detail else 12
@@ -189,6 +211,8 @@ def digest(path, detail):
     section('Prompts, each with the last reply', [prompt + reply for prompt, reply in turns])
     section('Failed calls', failures)
     section('Repeated calls', [f'  {c}x {n} {clean(g, 160)}' for (n, g), c in inputs.most_common(top) if c > 2])
+    slow = sorted(((t, c, n, name, g) for (name, g), (t, c, n) in waits.items() if t >= 30), reverse=True)
+    section('Slowest calls, total wait', [f'  L{n} {t:.0f}s in {c}x {name} {clean(g, 160)}' for t, c, n, name, g in slow[:top]])
     section('Largest outputs', [f'  L{n} {s // 1000}k chars {l}' for s, n, l in sorted(sizes, reverse=True)[:5] if s > 20000])
 
 
