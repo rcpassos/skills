@@ -2,6 +2,64 @@
 
 Agent skills for Claude Code, Codex, and other [skills](https://skills.sh)-compatible agents. The `-rcp` skills are user-invoked — run them by name (e.g. `/audit-rcp`); the agent won't trigger them on its own.
 
+## From idea to PR
+
+Start wherever you are; each skill leads to the next.
+
+```mermaid
+flowchart TD
+    idea([💡 Idea]) --> grill["/grill-rcp"]
+    issue([📋 Existing issue]) --> check["/issue-check-rcp"]
+    bug([🐛 Bug]) --> diagnose["/diagnose-rcp"]
+
+    grill -->|several PRs| plan["/plan-issues-rcp"]
+    plan --> orchestrator["/issue-orchestrator-rcp"]
+    grill -->|one PR| implement["/implement-rcp"]
+    orchestrator -->|each issue| implement
+    check --> implement
+    diagnose --> implement
+
+    implement --> pr([✅ Reviewed PR])
+```
+
+## On their own
+
+| You have | Run | You get |
+| --- | --- | --- |
+| 📄 A PRD | `/software-factory-mvp-rcp` | A working MVP |
+| 📦 A codebase | `/audit-rcp` | Verified findings |
+| 🔀 A PR or branch | `/code-review-rcp` | A verified review |
+| 🔍 Docs to check | `/docs-review-rcp` | A review report |
+| ✍️ Docs to write | `/technical-docs-rcp` | Clear technical docs |
+| ⏸️ Unfinished work | `/handoff-rcp` | A handoff for a fresh session |
+| 🔁 Past sessions | `/retro-rcp` | Proposed improvements |
+
+## What uses what
+
+Arrows show what loads automatically. Blue: you run it. Grey: a helper.
+
+```mermaid
+flowchart LR
+    orchestrator[issue-orchestrator-rcp] --> implement[implement-rcp]
+    orchestrator --> review[code-review-rcp]
+    implement --> diagnose[diagnose-rcp]
+    implement --> review
+    implement --> openpr[open-pr]
+    implement --> validate[validate-finding]
+    review --> validate
+    audit[audit-rcp] --> validate
+    docsreview[docs-review-rcp] --> validate
+    techdocs[technical-docs-rcp] --> validate
+    retro[retro-rcp] --> agentdocs[write-agent-docs]
+
+    classDef run fill:#1f6feb,stroke:#1f6feb,color:#fff
+    classDef helper fill:#6e7781,stroke:#6e7781,color:#fff
+    class orchestrator,implement,review,diagnose,audit,docsreview,techdocs,retro run
+    class openpr,validate,agentdocs helper
+```
+
+## All skills
+
 Skills are grouped by category under `skills/<category>/<name>/`.
 
 ### General
