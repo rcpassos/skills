@@ -1,0 +1,6 @@
+interface:
+  display_name: "Skill Audit (RCP)"
+  short_description: "Audit skills against Anthropic and OpenAI guidance"
+  default_prompt: "Use $skill-audit-rcp to audit the skill I name, or every installed skill if I name none, and propose fixes without changing anything."
+policy:
+  allow_implicit_invocation: false
