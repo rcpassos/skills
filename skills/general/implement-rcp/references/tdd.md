@@ -10,6 +10,8 @@ Turn the acceptance criteria into a list of behaviours, then take them one at a 
 
 For a bug, the first red is the reproduction: a test that fails the way the report describes. It stays as the regression test.
 
+For a refactor, start green: tests that pin down today's behaviour pass on the old code. Check that each can fail by breaking the code briefly, then move the code with them green throughout.
+
 Run the single test during a cycle, the related files between cycles, and the full suite before committing.
 
 ## Where to test
