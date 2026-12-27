@@ -1,6 +1,6 @@
 interface:
   display_name: "Issue Orchestrator (RCP)"
-  short_description: "Run a parent issue's children through verified PRs"
-  default_prompt: "Use $issue-orchestrator-rcp to coordinate a parent issue through implementation, review, and integration."
+  short_description: "Run a set of issues through verified PRs"
+  default_prompt: "Use $issue-orchestrator-rcp to coordinate these issues through implementation, review, and integration."
 policy:
   allow_implicit_invocation: false
