@@ -8,13 +8,13 @@ Skills are grouped by category under `skills/<category>/<name>/`.
 
 | Skill | What it does |
 | --- | --- |
-| [`audit-rcp`](skills/general/audit-rcp/SKILL.md) | Full-project audit of a local path or GitHub repo: verified findings, saved decisions, and scoped follow-up checks of fixes. Can focus on slop, or on cost and speed. Implementation stays unchanged. |
+| [`audit-rcp`](skills/general/audit-rcp/SKILL.md) | Full-project audit of a local path or GitHub repo: verified findings, saved decisions, and scoped follow-up checks of fixes. Can focus on slop, cost and speed, or hidden rules. Implementation stays unchanged. |
 | [`code-review-rcp`](skills/general/code-review-rcp/SKILL.md) | Verified review of a PR, branch, or diff across Standards, Spec, and Risk, with severity, saved decisions, and follow-up checks of fixes. |
 | [`diagnose-rcp`](skills/general/diagnose-rcp/SKILL.md) | Find and prove the root cause of a bug, flaky test, or slowdown, without fixing it. Also used by `implement-rcp` when a bug is hard to reproduce. |
 | [`docs-review-rcp`](skills/general/docs-review-rcp/SKILL.md) | Read-only documentation review: requirements, architecture, decisions, technical claims, Word fidelity, and diagrams. |
 | [`grill-rcp`](skills/general/grill-rcp/SKILL.md) | Stress-test an idea, plan, or issue through rounds of questions, then record the decisions in the issue, glossary, or an ADR. |
 | [`handoff-rcp`](skills/general/handoff-rcp/SKILL.md) | Write a handoff so a fresh session can continue the work. |
-| [`implement-rcp`](skills/general/implement-rcp/SKILL.md) | Take one GitHub issue, file, or description (feature, bug, refactor, or change) to a reviewed PR: clarify, build (test-first where the project has tests), independent `code-review-rcp` review, fixes, PR. |
+| [`implement-rcp`](skills/general/implement-rcp/SKILL.md) | Take one GitHub issue, file, or description (feature, bug, refactor, speed-up, removal, or change) to a reviewed PR: clarify, build (test-first where the project has tests), independent `code-review-rcp` review on a different model where possible, fixes, PR. |
 | [`issue-check-rcp`](skills/general/issue-check-rcp/SKILL.md) | Validate a GitHub issue before work starts: is it valid, is it useful, what's the risk, how big is it. |
 | [`issue-orchestrator-rcp`](skills/general/issue-orchestrator-rcp/SKILL.md) | Run a GitHub parent issue or a list of issues to completion: designs approved first when you ask, each issue built with `implement-rcp`, reviewed, and merged when authorized, with checkpoints to resume from. |
 | [`open-pr`](skills/general/open-pr/SKILL.md) | Open or update a PR with a summary, before/after evidence, and merge risk. Used by `implement-rcp`; also usable on its own. |
