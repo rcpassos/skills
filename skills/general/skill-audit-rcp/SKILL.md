@@ -17,12 +17,12 @@ A finding names a line or file, the guideline it breaks, and what goes wrong bec
 
 ### 1. List the skills
 
-Run `scripts/inventory.py` beside this file, by its absolute path, from the user's project: `python3 <path>/inventory.py [names or paths]`. Without arguments it lists what Claude Code and Codex load from disk here, enabled plugins included. It gives origin, size, files, invocation, and description, marks possible mechanical defects as `PROBLEM`, and shows same-name copies.
+Run `scripts/inventory.py` beside this file, by its absolute path, from the user's project: `python3 <path>/inventory.py --codex-usage 90 [names or paths]`. Without names it lists what Claude Code and Codex load from disk here, enabled plugins included. It gives origin, size, files, invocation, and description, marks possible mechanical defects as `PROBLEM`, and shows same-name copies.
 
 - **Named skills**: audit each in full, and compare it with the other installed skills the inventory lists. When the source and an installed copy differ, audit the source and report the drift. For a name it can't find, show the closest names and ask.
 - **Everything**: audit user and project skills in full. For plugin skills, check only descriptions, overlaps, and `PROBLEM` lines, unless the user asks for more.
 
-Get usage in both cases: `--codex-usage 90` counts the Codex sessions that used each skill, and `claude -p "/skill-doctor"` prints each skill's context cost, uses, and last use in Claude Code. If one fails, go on without it and say so.
+Get usage in both cases: the inventory ends with the Codex sessions that used each skill, and `claude -p "/skill-doctor"` prints each skill's context cost, uses, and last use in Claude Code. If one fails, go on without it and say so.
 
 Sort each skill by who maintains it: **theirs** when its source is a repo of the user's (compare the origin with `git remote -v` and `gh api user -q .login`), **third-party** when it comes from someone else, and **unknown** when it has no recorded source. Look for an unknown one's upstream; without one it may be the only copy, so propose turning it off or backing it up, never plain deletion.
 
