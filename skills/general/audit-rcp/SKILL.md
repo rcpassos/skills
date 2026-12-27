@@ -1,6 +1,6 @@
 ---
 name: audit-rcp
-description: Audit a local codebase or GitHub repo for bugs, security, architecture, performance, reliability, and maintenance costs; or only for slop, or cost and speed. Carries findings and decisions into scoped follow-up checks of fixes. For a PR or diff, use code-review-rcp.
+description: Audit a local codebase or GitHub repo for bugs, security, architecture, performance, reliability, and maintenance costs; or only for slop, cost and speed, or hidden rules. Carries findings and decisions into scoped follow-up checks of fixes. For a PR or diff, use code-review-rcp.
 disable-model-invocation: true
 ---
 
@@ -15,10 +15,10 @@ A finding has a concrete cost: a bug, a security or data-loss issue, a reliabili
 ### 1. Resolve the target and choose the mode
 
 - **Local path**: confirm it resolves; that directory is the audit root.
-- **GitHub reference** (URL, `owner/repo`): `git clone --depth 31 <url>` into a `mktemp -d` directory (31 commits feed the hotspot window) and record `git rev-parse HEAD`. Never push or touch the remote.
+- **GitHub reference** (URL, `owner/repo`): `git clone --depth 31 <url>` into a `mktemp -d` directory (31 commits feed the hotspot window; a hidden-rules audit needs the full history, so replace `--depth 31` with `--filter=blob:none`) and record `git rev-parse HEAD`. Never push or touch the remote.
 - Ambiguous between local and remote: ask.
 
-Find prior findings and decisions in the current conversation, a user-supplied record, or `.scratch/audit/`, matched by repository and audited scope. **Initial audit** covers the full project. **Focused audit** is an initial audit for one concern, when the user asks for only that: [references/slop.md](references/slop.md) for slop, junk, or bloat; [references/cost-speed.md](references/cost-speed.md) for running costs or slowness. Read the focus file now; it replaces the five passes in step 3 and sets the bar and report order. **Follow-up** applies when the user asks whether earlier findings are fixed or continues that audit: read [references/follow-up.md](references/follow-up.md). An explicit fresh audit runs in full while keeping earlier decisions as context.
+Find prior findings and decisions in the current conversation, a user-supplied record, or `.scratch/audit/`, matched by repository and audited scope. **Initial audit** covers the full project. **Focused audit** is an initial audit for one concern, when the user asks for only that: [references/slop.md](references/slop.md) for slop, junk, or bloat; [references/cost-speed.md](references/cost-speed.md) for running costs, slowness, or memory leaks; [references/hidden-rules.md](references/hidden-rules.md) for unwritten rules, invariants, or past fixes without tests. Read the focus file now; it replaces the five passes in step 3 and sets the bar and report order. **Follow-up** applies when the user asks whether earlier findings are fixed or continues that audit: read [references/follow-up.md](references/follow-up.md). An explicit fresh audit runs in full while keeping earlier decisions as context.
 
 Pin the snapshot: the revision plus any uncommitted changes, or a content snapshot for a non-Git directory. Read and verify against it. A local checkout can move while you work: compare `git rev-parse HEAD` before verifying and before reporting, and if it changed, keep reading the pinned revision with `git show <rev>:<path>`. Done when target, snapshot, mode, and covered scope are established.
 
@@ -69,7 +69,7 @@ Reachability across a whole repo:
 
 One list, worst first. Tag each **Fix now** (bugs, security and data-loss issues, reliability failures) or **Should fix** (maintainability cost). A bug whose trigger needs a rare state, a specific interleaving, non-default config, or a dev-only path is **Should fix**, with the condition in its claim, unless evidence (an incident, logs, a shipped config) shows it occurs in practice. Each: stable ID (`A1`, `A2`, …), one-line claim, `file:line`, the failure or cost it causes, evidence, fix. Follow-ups report status changes and new findings only, stating whether each earlier finding is resolved, still open, deferred, rejected, or unverified.
 
-In a focused audit, findings are `recommendation` and **Should fix**, in the focus file's order, each with the risk of the fix: high, medium, or low, by what it could break and whether the project's checks would catch it. A real bug found on the way goes in a second list (`B1`, `B2`, …) under the normal bar and tags; don't go looking for more.
+In a focused audit, unless the focus file says otherwise, findings are `recommendation` and **Should fix**, in the focus file's order, each with the risk of the fix: high, medium, or low, by what it could break and whether the project's checks would catch it. A real bug found on the way goes in a second list (`B1`, `B2`, …) under the normal bar and tags; don't go looking for bugs the focus file doesn't ask for.
 
 End with counts of open findings per tag and false positives dropped, plus any material coverage or verification limits. An empty list is a fine outcome; state it plainly. Stop after this scoped pass; another broad search needs an explicit fresh audit or concrete evidence for a recorded scope expansion.
 
