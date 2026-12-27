@@ -1,6 +1,6 @@
 ---
 name: issue-check-rcp
-description: Validate a GitHub issue before anyone starts work on it — is the problem real, is it worth solving, is it clear enough to build, what could go wrong, and roughly how long would it take. Grounded in the actual codebase, not just the issue text. Use when the user asks to validate, sanity-check, size, or estimate the risk of an issue, e.g. "let's validate <github-issue>, is it useful and valid? what's the risk and size?".
+description: Validate a GitHub issue against the code before work starts, covering whether it is valid and useful, its risk, and its size.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ Answer four questions about one issue, in order: **valid**, **useful**, **risk**
 
 ### 1. Fetch the issue
 
-`gh issue view <ref> --comments` (or the workflow in `docs/agents/issue-tracker.md` if present). Read the whole thread — the real requirement and the "actually we decided X" often live in the comments. Note linked issues and PRs, labels, milestone. If it can't be fetched, ask for the text.
+`gh issue view <ref> --json number,title,state,body,comments,labels,milestone,parent,subIssues,closedByPullRequestsReferences` (or the workflow in `docs/agents/issue-tracker.md` if present). (`--comments` prints only the comments when piped, dropping the body.) Read the whole thread — the real requirement and the "actually we decided X" often live in the comments. Note linked issues and PRs, labels, milestone. If it can't be fetched, ask for the text.
 
 Restate what is asked and why in two or three sentences. If you can't, that is the first finding.
 
