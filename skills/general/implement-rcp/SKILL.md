@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Take one piece of work from its source to a reviewed PR: load it, settle what's unclear, build it, have a fresh sub-agent review it, fix what the review finds, open the PR.
 
-When your brief says a coordinator dispatched you, read [Dispatched](#dispatched) first: it changes steps 2, 3, 5, 6, and 7.
+When your brief says a coordinator dispatched you, read [Dispatched](#dispatched) first: it changes steps 2 to 7 and limits how much you read.
 
 ## Decision log
 
@@ -116,6 +116,14 @@ A coordinator owns the user, the review, and the merge. What changes:
 
 - **Step 2**: return open decisions to the coordinator, each with your recommended answer, and stop until it replies. A design in the brief is already approved: build that one, and return a needed departure from it as an open decision.
 - **Step 3**: use the branch, base, and worktree in the brief, creating the branch from that base if it doesn't exist.
-- **Step 5**: the coordinator reviews. Check your own diff against each criterion and go to step 6. When findings come back, work them to an outcome by step 5's rules, with the coordinator as the reviewer, then push and update the PR's **Decisions** section.
+- **Step 4**: run only targeted checks: types, lint, the tests for the files you changed, and every test that a search finds using a route, helper, or data shape you changed. The coordinator runs the full suite at the merge gate, so step 4 and tdd.md are done without it; name in your report what you didn't run. When the related tests take more than 2 minutes, run them once before the last commit, and only the current test file between cycles.
+- **Step 5**: the coordinator reviews. Check your own diff against each criterion and go to step 6. When findings come back, work the ones you were sent to an outcome by step 5's rules, in one batch, with the coordinator as the reviewer, then push and update the PR's **Decisions** section. When your brief starts you on findings or a failed gate in an existing PR, that is all your work: read the record or the failures, the diff, and the code they name, and skip steps 1 to 4 apart from the tests.
 - **Step 6**: open the PR as a draft.
 - **Step 7**: return the PR number, branch, full head and base SHAs, each criterion with its result, the commands run, the full decision log, and follow-ups. After fixes, return the new head SHA, the outcome per finding, and any log entries added or changed.
+
+Every turn sends your whole context again, so keep it small:
+
+- **Reading**: search first, then read the matching lines and what surrounds them. Read a whole file only when it is under about 300 lines or you are restructuring it. When the brief lists documents, read the sections that apply to this issue.
+- **Output**: send test, build, and install output to a file under `.scratch/`, and print only the summary and the failures.
+- **Waiting**, in Claude Code: run anything longer than 4 minutes in the background and wait for it with commands of at most 4 minutes each. The prompt cache expires after 5 idle minutes, and the next turn then pays for the whole context again.
+- **Handing off**: past about 150,000 tokens (no counter: estimate one token per 4 characters you have read and written) with a whole criterion still to build, stop at the next passing check. Commit, push, and return unfinished: the branch, the head SHA, the criteria done and left, the next step, and the decision log's path. Open no PR yet. With less than that left, finish.
