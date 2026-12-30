@@ -35,15 +35,18 @@ def reconcile(state):
             state['children'].setdefault(number, dict(child(), checks=[]))
     for number, item in [(state['parent'], state), *state['children'].items()]:
         issue = gh('issue', 'view', str(number), '-R', repo, '--json', 'state,title,updatedAt')
-        if issue != item.get('issue'):
+        previous = item['next']
+        changed = issue != item.get('issue')
+        if changed:
             item['next'] = RECHECK
         item['issue'] = issue
         if item is state:
             continue
         if issue['state'] != 'OPEN':
             state['active'] = [n for n in state['active'] if str(n) != number]
-            item['next'] = 'Verify closure'
             if not item['pr'] and not item['branch']:
+                if changed:
+                    item['next'] = 'Verify closure'
                 continue
         if not item['pr'] and item['branch']:
             matches = gh('pr', 'list', '-R', repo, '--head', item['branch'],
@@ -63,6 +66,7 @@ def reconcile(state):
             for check in pr.pop('statusCheckRollup') or []
         ]
         if pr != item.get('remote'):
+            changed = True
             item['next'] = 'Inspect changed PR and review status'
         item['remote'] = pr
         item['branch'] = pr['headRefName']
@@ -75,7 +79,8 @@ def reconcile(state):
         elif not item['findings']:
             item['next'] = 'Verify required checks and merge authorization'
         if pr['state'] != 'OPEN' or issue['state'] != 'OPEN':
-            item['next'] = 'Verify integration and reconcile issue closure'
+            # Keep what the coordinator saved for finished work until GitHub changes again.
+            item['next'] = 'Verify integration and reconcile issue closure' if changed else previous
 
 
 def main():
